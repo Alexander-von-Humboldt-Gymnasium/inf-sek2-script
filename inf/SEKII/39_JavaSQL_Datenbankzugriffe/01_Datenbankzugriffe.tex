@@ -94,10 +94,37 @@ public ResultSet executeQuery(String sql) throws SQLException
 
 Als Parameter übergibt man einen String mit einer \lstinline|SQL-SELECT|-Abfrage.
 Zurückgegeben wird ein Objekt vom Typ \myClass{ResultSet}, das die
-Ergebnis-Datensätze enthält. Beispiel:
+Ergebnis-Datensätze enthält. Bei sehr kurzen Abfragen auf einer einzigen Tabelle
+reicht eine Zeile:
 
 \begin{lstlisting}
 ResultSet rs = stmt.executeQuery("SELECT * FROM tier WHERE geschlecht='weiblich'");
+\end{lstlisting}
+
+\noindent \emph{Tipp zur Lesbarkeit:} Bei längeren Abfragen über mehrere Tabellen
+solltest du den SQL-Styleguide auch in Java einhalten. Nutze dazu ab Java~15
+mehrzeilige \emph{Text-Blocks} (\lstinline|""" ... """|), in denen SQL-Befehle
+ohne lästige String-Verkettungen sauber eingerückt werden können. Müssen dabei
+Werte aus Variablen in die Abfrage eingesetzt werden, lassen sich im Text-Block
+Platzhalter wie \lstinline|%s| (für Zeichenketten) oder \lstinline|%d| (für
+Ganzzahlen) notieren und über die Methode \lstinline|formatted(...)| mit den
+passenden Werten füllen:
+
+\begin{lstlisting}
+String gesuchterName = "Meyer";
+int minAlter = 3;
+
+String sql = """
+    SELECT tier.name, tier.tierart
+    FROM tier
+    JOIN beziehung
+      ON tier.tier_id = beziehung.beziehung_tier_id
+    JOIN besitzer
+      ON beziehung.beziehung_besitzer_id = besitzer.besitzer_id
+    WHERE besitzer.nachname = '%s'
+      AND tier.alter >= %d
+    """.formatted(gesuchterName, minAlter);
+ResultSet rs = stmt.executeQuery(sql);
 \end{lstlisting}
 
 Das \myClass{ResultSet}-Objekt besitzt eine Methode \lstinline|next()|, mit der

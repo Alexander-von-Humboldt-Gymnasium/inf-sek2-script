@@ -10,7 +10,7 @@ keine eigenen Datenbanken von Grund auf neu entwerfen, ist ein sicheres
 Verständnis von \lstinline|CREATE TABLE| essenziell, um bestehende
 Datenbankskripte (wie \myFile{haustier.sql}) lesen und nachvollziehen zu
 können. Darüber hinaus wirst du die Befehle \lstinline|INSERT INTO|,
-\lstinline|UPDATE| und \lstinline|DELETE| in Zukunft noch regelmäßig benötigten
+\lstinline|UPDATE| und \lstinline|DELETE| in Zukunft noch regelmäßig benötigen
 -- insbesondere beim schreibenden Zugriff auf Datenbanken aus Java heraus.
 
 \begin{framed}
@@ -157,7 +157,8 @@ ALTER TABLE person
   ADD PRIMARY KEY (person_id)
 ;
 UPDATE person SET anzahl_toechter=1, anzahl_soehne=2
-WHERE vorname='Hartmut' AND nachname='Meyer';
+WHERE vorname='Hartmut' 
+  AND nachname='Meyer';
 \end{lstlisting}
 
 

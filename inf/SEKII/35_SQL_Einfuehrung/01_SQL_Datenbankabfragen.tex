@@ -45,11 +45,12 @@ USE haustier;
 \end{lstlisting}
 
 \noindent \emph{Tipp zur Schreibweise:} SQL-Schlüsselwörter sind nicht
-groß-/kleinschreibungsgebunden. Gewöhne dir dennoch an, SQL-Schlüsselwörter in
-GROSSBUCHSTABEN und Tabellen- sowie Spaltennamen in Kleinbuchstaben zu
-schreiben. Zeichenketten sowie Datumsangaben (\lstinline|'YYYY-MM-DD'|) stehen
-immer in einfachen Anführungszeichen.
-
+groß-/kleinschreibungsgebunden. Gewöhne dir dennoch von Anfang an an,
+SQL-Schlüsselwörter in GROSSBUCHSTABEN und Tabellen- sowie Spaltennamen in
+Kleinbuchstaben zu schreiben sowie jeden Hauptbefehl in eine neue Zeile zu
+setzen (siehe auch den ausführlichen SQL-Styleguide in Abschnitt~\ref{sec:sql-styleguide}).
+Zeichenketten sowie Datumsangaben (\lstinline|'YYYY-MM-DD'|) stehen immer in
+einfachen Anführungszeichen.
 
 \section{Grundlagen der \texttt{SELECT}-Abfrage}
 
@@ -58,7 +59,9 @@ Das Auslesen von Informationen aus Tabellen geschieht mit der
 
 \begin{lstlisting}
 SELECT `\slshape{spalte1, spalte2, \ldots}`
-FROM `\slshape{tabelle1, tabelle2, \ldots}`
+FROM `\slshape{tabelle}`
+[JOIN `\slshape{tabelle2}`
+  ON `\slshape{Verknüpfungsbedingung}`]
 [WHERE `\slshape{Bedingung}`]
 [GROUP BY `\slshape{gruppe}`]
 [HAVING `\slshape{Gruppen\_Bedingung}`]
@@ -101,7 +104,8 @@ Mit dem Schlüsselwort \lstinline|DISTINCT| direkt hinter \lstinline|SELECT|
 werden mehrfach vorkommende Zeilen aus dem Abfrageergebnis entfernt:
 
 \begin{lstlisting}
-SELECT DISTINCT tierart FROM tier;
+SELECT DISTINCT tierart
+FROM tier;
 \end{lstlisting}
 
 \subsection{Suchergebnisse sortieren mit \texttt{ORDER BY}}
@@ -145,3 +149,4 @@ FROM tier
 GROUP BY tierart
 HAVING COUNT(*) >= 2;
 \end{lstlisting}
+

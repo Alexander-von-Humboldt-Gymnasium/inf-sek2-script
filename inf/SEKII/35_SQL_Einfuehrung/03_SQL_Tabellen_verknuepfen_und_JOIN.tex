@@ -136,8 +136,10 @@ Beziehungstabelle miteinander:
 \begin{lstlisting}
 SELECT besitzer.vorname, besitzer.nachname, tier.name, tier.tierart
 FROM besitzer
-JOIN beziehung ON besitzer.besitzer_id = beziehung.beziehung_besitzer_id
-JOIN tier ON tier.tier_id = beziehung.beziehung_tier_id;
+JOIN beziehung
+  ON besitzer.besitzer_id = beziehung.beziehung_besitzer_id
+JOIN tier
+  ON tier.tier_id = beziehung.beziehung_tier_id;
 \end{lstlisting}
 
 \subsection{\texttt{LEFT JOIN} und \texttt{RIGHT JOIN}}
@@ -163,8 +165,9 @@ Auto $\rightarrow$ 4, Auto $\rightarrow$ 3):
 
 \begin{lstlisting}
 SELECT *
-FROM besitzer LEFT JOIN fahrzeug
-ON besitzer.besitzer_id = fahrzeug.fahrzeug_besitzer_id;
+FROM besitzer
+LEFT JOIN fahrzeug
+  ON besitzer.besitzer_id = fahrzeug.fahrzeug_besitzer_id;
 \end{lstlisting}
 
 \subsection{Verknüpfung einer Tabelle mit sich selbst (Self-Join)}
@@ -179,14 +182,15 @@ sogenannte \emph{Aliase}:
 \begin{lstlisting}
 SELECT kollege.name
 FROM angestellter AS talina
-JOIN angestellter AS kollege ON kollege.job = talina.job
+JOIN angestellter AS kollege
+  ON kollege.job = talina.job
 WHERE talina.name = 'Talina Wendel';
 \end{lstlisting}
 
 \noindent \textbf{Denkaufgabe:} Welche Ausgabe erzeugt diese Abfrage?
 
 \textbf{Hinweis:} Self-Joins, also die Dopplung von Tabellen durch Alias-Namen mit 
-\lstinline|AS|, werden schnell kompliziert - insbesondere dann, wenn nicht nur eine, 
+\lstinline|AS|, werden schnell kompliziert -- insbesondere dann, wenn nicht nur eine, 
 sondern mehrere Tabellen auf diese Weise gedoppelt werden müssen. In vielen Fällen 
 (immer dann, wenn nur nach übereinstimmenden Werten gefiltert wird) lässt sich ein 
 Self-Join auch leichter als Unterabfrage mit \lstinline|=| oder \lstinline|IN| 
@@ -210,11 +214,11 @@ wurden wie das Tier \myUserInput{Maja}:
 SELECT name
 FROM tier
 WHERE geburtstag = (
-    SELECT geburtstag
-    FROM tier
-    WHERE name = 'Maja'
+  SELECT geburtstag
+  FROM tier
+  WHERE name = 'Maja'
 )
-AND name != 'Maja';
+  AND name != 'Maja';
 \end{lstlisting}
 
 \subsubsection{Mehrere Rückgabewerte mit \texttt{IN}}
@@ -228,9 +232,9 @@ mehrere Besitzer hat oder es mehrere Personen mit demselben Job gibt), würde
 SELECT name
 FROM angestellter
 WHERE job IN (
-    SELECT job
-    FROM angestellter
-    WHERE name = 'Talina Wendel'
+  SELECT job
+  FROM angestellter
+  WHERE name = 'Talina Wendel'
 );
 \end{lstlisting}
 
@@ -238,3 +242,56 @@ Schritt für Schritt passiert hier Folgendes: Die innere Abfrage ermittelt
 zunächst den Job (oder die Jobs) von Talina Wendel. Die äußere Abfrage gibt
 anschließend alle Angestellten aus, deren Job in dieser Ergebnisliste enthalten
 ist.
+
+\subsection{Sauberes SQL schreiben (SQL-Styleguide)}\label{sec:sql-styleguide}
+
+Sobald Abfragen mehrere Tabellen verknüpfen und zusätzliche Filterbedingungen
+enthalten, werden einzeilige oder unstrukturierte SQL-Anweisungen schnell
+unübersichtlich und fehleranfällig. Halte dich daher bei allen folgenden
+Übungen an diese sechs Formatierungsregeln:
+
+\begin{compactitem}
+  \item \textbf{Schlüsselwörter GROSS schreiben:} Alle SQL-Befehle
+  (\lstinline|SELECT|, \lstinline|FROM|, \lstinline|JOIN|, \lstinline|ON|,
+  \lstinline|WHERE|, \lstinline|AND|, \lstinline|ORDER BY|) stehen in
+  Großbuchstaben; Tabellen- und Spaltennamen in Kleinbuchstaben.
+  \item \textbf{Jeder Hauptbefehl in eine neue Zeile:} \lstinline|SELECT|,
+  \lstinline|FROM|, \lstinline|JOIN|, \lstinline|WHERE|, \lstinline|GROUP BY|,
+  \lstinline|HAVING| und \lstinline|ORDER BY| beginnen jeweils linksbündig auf
+  einer neuen Zeile.
+  \item \textbf{Bedingungen einrücken:} Zugehörige Bedingungen wie
+  \lstinline|ON|, \lstinline|AND| oder \lstinline|OR| werden um zwei
+  Leerzeichen eingerückt, sodass die Struktur auf einen Blick erkennbar ist.
+  \item \textbf{Immer \lstinline|JOIN ... ON| verwenden:} Verknüpfe Tabellen
+  niemals über Kommas hinter \lstinline|FROM| und Bedingungen im
+  \lstinline|WHERE| (veraltete Schreibweise, hohe Gefahr eines versehentlichen
+  Kartesischen Produkts). Trenne Tabellen-Verknüpfungen (\lstinline|ON|)
+  sauber von Filterregeln (\lstinline|WHERE|).
+  \item \textbf{Eindeutige Spaltennamen nutzen:} Kommt ein Spaltenname in
+  mehreren beteiligten Tabellen vor (z.\,B.\ \myUserInput{name} oder
+  \myUserInput{id}), stelle den Tabellennamen (oder einen Alias) mit
+  Punktnotation voran (\lstinline|tier.name|).
+  \item \textbf{Abfrage mit Semikolon beenden:} Jede SQL-Anweisung schließt
+  sauber mit \lstinline|;| ab.
+\end{compactitem}
+
+\noindent \textbf{Schwer lesbar und fehleranfällig (bitte vermeiden):}
+
+\begin{lstlisting}[breaklines=true]
+select name, tierart from tier, beziehung, besitzer where tier_id = beziehung_tier_id and beziehung_besitzer_id = besitzer_id and vorname = 'Hartmut' and nachname = 'Meyer'
+\end{lstlisting}
+
+\noindent \textbf{Sauber formatiert (Best Practice):}
+
+\begin{lstlisting}
+SELECT tier.name, tier.tierart
+FROM tier
+JOIN beziehung
+  ON tier.tier_id = beziehung.beziehung_tier_id
+JOIN besitzer
+  ON beziehung.beziehung_besitzer_id = besitzer.besitzer_id
+WHERE besitzer.vorname = 'Hartmut'
+  AND besitzer.nachname = 'Meyer'
+ORDER BY tier.name ASC;
+\end{lstlisting}
+

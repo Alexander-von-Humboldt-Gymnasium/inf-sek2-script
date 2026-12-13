@@ -14,9 +14,16 @@ SQL bietet noch eine Reihe weiterer nützlicher Möglichkeiten für Abfragen:
   \item \textbf{Ähnlichkeitssuche mit \lstinline|LIKE|:} Mit den Platzhaltern
   (\emph{Wildcards}) \lstinline|%| (beliebig viele, auch null Zeichen) \linebreak 
   und \lstinline|_| (genau ein beliebiges Zeichen) lassen sich Textmuster suchen,
-  z.\,B.\ \linebreak
-  \lstinline|SELECT * FROM schueler WHERE klasse LIKE '7%';|.
+  z.\,B.
+  \begin{lstlisting}
+  SELECT * 
+  FROM schueler 
+  WHERE klasse LIKE '7%';
+  \end{lstlisting}
   \item \textbf{Berechnungen im \lstinline|SELECT|:} Man kann direkt in der
   Abfrage rechnen und dem Ergebnis einen Spaltennamen geben, z.\,B.\
-  \lstinline|SELECT nummer, preis AS "Netto", (preis * 1.19) AS "Brutto" FROM artikel;|.
+  \begin{lstlisting}
+  SELECT nummer, preis AS "Netto", (preis * 1.19) AS "Brutto" 
+  FROM artikel;
+  \end{lstlisting}
 \end{compactitem}

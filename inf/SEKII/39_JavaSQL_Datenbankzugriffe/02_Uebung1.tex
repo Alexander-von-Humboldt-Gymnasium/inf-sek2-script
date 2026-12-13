@@ -21,23 +21,24 @@ Sortiere die Ausgabe nach dem Nachnamen des Besitzers.
 
 \includegraphics[width=0.5\textwidth]{./inf/SEKII/39_JavaSQL_Datenbankzugriffe/HaustierAufgabe1.png}
 
+\noindent \emph{Hinweis:} Da zwischen Besitzern und Tieren eine
+$n:m$-Beziehung besteht, musst du alle drei Tabellen (\myUserInput{besitzer},
+\myUserInput{beziehung} und \myUserInput{tier}) über zwei
+\lstinline|JOIN ... ON|-Blöcke verknüpfen.
+
 
 \subsection{Aufgabe 2: Datensätze durchblättern \tagLK}
 \noindent \emph{Schwerpunkt: Alternative Navigation durch Datensätze eines \texttt{ResultSet} und Anzeige in Textfeldern.}
 
 Im Fenster werden jeweils die Daten eines Tieres angezeigt. Zu Beginn werden die
-Daten des Tieres mit der Tiernummer $1$ geladen.
+Daten des ersten Tieres aus der Datenbank geladen.
 Über einen \glqq Vorwärts\grqq -Button gelangt der Benutzer zu den Daten des
-Tieres mit der nachfolgenden Tiernummer. Über einen \glqq Zurück\grqq -Button
-gelangt der Benutzer zu den Daten des Tieres mit der vorhergehenden Nummer. Wenn
-es zu einer ID keinen Datensatz gibt, dann soll die ID mit ansonsten leeren
-Textfeldern angezeigt werden.
+nächsten Tieres. Über einen \glqq Zurück\grqq -Button gelangt der Benutzer zu
+den Daten des vorhergehenden Tieres.
 
 \begin{minipage}{0.3\textwidth}
 Die Buttons \glqq Vorwärts\grqq\ und \glqq Zurück\grqq\ werden deaktiviert, wenn
-es keinen vorherigen bzw.\ nachfolgenden Datensatz gibt. Dazu muss zu Beginn
-des Programms die höchste vergebene Tiernummer (bzw.\ Anzahl der vorhandenen
-Tiere) abgefragt werden.
+es keinen vorherigen bzw.\ nachfolgenden Datensatz gibt.
 \end{minipage}
 \begin{minipage}{0.7\textwidth}
 \includegraphics[width=1.0\textwidth]{./inf/SEKII/39_JavaSQL_Datenbankzugriffe/HaustierAufgabe2.png}
@@ -45,8 +46,20 @@ Tiere) abgefragt werden.
 
 Alle Textfelder sollen nicht editierbar sein.
 
+\noindent \emph{Hinweis:} Standardmäßig erlaubt ein \myClass{ResultSet} nur das
+Vorwärtslesen (\lstinline|rs.next()|). Damit auch \lstinline|rs.previous()|
+funktioniert, musst du das \myClass{Statement}-Objekt folgendermaßen erzeugen:
+\begin{lstlisting}
+Statement stmt = conn.createStatement(
+    ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_READ_ONLY);
+\end{lstlisting}
+Mit \lstinline|rs.isFirst()| und \lstinline|rs.isLast()| kannst du prüfen, ob
+du am Anfang oder Ende der Ergebnismenge angekommen bist, und die Buttons
+entsprechend deaktivieren.
+
+
 \subsection{Aufgabe 3: Tiere löschen \tagLK}
-\noindent \emph{Neue Sprachmittel: Schreibender Datenbankzugriff mit \texttt{executeUpdate()} (\texttt{DELETE FROM}), Auslesen der \texttt{JList}-Auswahl und Aktualisieren der Anzeige.}
+\noindent \emph{Neue Sprachmittel: Schreibender Datenbankzugriff mit \texttt{executeUpdate()} (\texttt{DELETE FROM}) und Bestätigungsdialog (\texttt{JOptionPane.showConfirmDialog()}).}
 
 \begin{minipage}{0.5\textwidth}
 Der Benutzer kann die Tiernummer eines Tieres eingeben, das gelöscht werden
@@ -79,6 +92,7 @@ gelöscht wird. Dieser Automatismus ist zum einen bequem, zum anderen aber auch
 höchst gefährlich, weshalb die Verwendung dieser Technik in vielen Unternehmen
 auch verboten ist.
 
+
 \subsection{Aufgabe 4: Neue Tiere hinzufügen \tagLK}
 \noindent \emph{Neue Sprachmittel: Datensätze einfügen mit \texttt{executeUpdate()} (\texttt{INSERT INTO}), String-Verkettung von SQL-Befehlen und Fehlerbehandlung (\texttt{SQLException}).}
 
@@ -90,3 +104,13 @@ Todestag der Wert \myUserInput{NULL} eingefügt werden (beachte, dass
 \lstinline|NULL| im SQL-Befehl ohne einfache Anführungszeichen steht).
 
 \includegraphics[width=0.5\textwidth]{./inf/SEKII/39_JavaSQL_Datenbankzugriffe/HaustierAufgabe4.png}
+
+\noindent \emph{Hinweis zu optionalen Eingabefeldern:} Bleibt ein optionales
+Textfeld (z.\,B.\ \myUserInput{geburtstag} oder \myUserInput{todestag}) leer,
+darf in der SQL-Anweisung kein leerer String (\lstinline|''|) stehen, sondern es
+muss das SQL-Schlüsselwort \lstinline|NULL| \emph{ohne} einfache
+Anführungszeichen eingesetzt werden. Schreibe dir dazu am besten eine kleine
+Hilfsmethode \lstinline|private String textOderNull(JTextField feld)|, die bei
+einem leeren Textfeld \lstinline|"NULL"| zurückgibt und andernfalls den
+Textinhalt in einfache Anführungszeichen eingebettet zurückgibt 
+(\lstinline|"'" + ... + "'"|).
