@@ -52,7 +52,77 @@ aber nur, wenn man ein Programm schreibt, in dem große Mengen von
 Zeichenketten verwaltet bzw.\ verändert werden müssen.
 \end{framed}
 
-\vfill
+\subsection{Mehrzeilige Strings (Text-Blocks)}
+
+Ab Java~15 lassen sich längere Zeichenketten über mehrere Zeilen hinweg ohne
+umständliche String-Verkettung (\lstinline|+|) oder Steuerzeichen
+(\lstinline|\n|) als sogenannte \emph{Text-Blocks} notieren. Ein Text-Block
+wird durch drei doppelte Anführungszeichen (\lstinline|"""|) eingeleitet und
+beendet:
+
+\begin{lstlisting}
+String text = """
+    Text über
+    mehrere Zeilen
+    im Quellcode
+    """;
+\end{lstlisting}
+
+\noindent \emph{Wichtige Regeln für Text-Blocks:}
+\begin{compactitem}
+  \item Nach den öffnenden \lstinline|"""| \textbf{muss} zwingend ein
+  Zeilenumbruch erfolgen.
+  \item Die Zeilenumbrüche im Quellcode werden als echte Zeilenumbrüche
+  (\lstinline|\n|) in den String übernommen -- bei einer Ausgabe mit
+  \lstinline|System.out.println()| erscheint der Text also genau so mehrzeilig.
+  Stehen die schließenden \lstinline|"""| auf einer eigenen Zeile, gehört auch
+  der letzte Zeilenumbruch noch zum String; stehen sie direkt am Ende der
+  letzten Textzeile, entfällt er.
+  \item Die am weitesten links stehende Zeile des Blocks (einschließlich der
+  Zeile mit den schließenden \lstinline|"""|) legt den linken Rand fest: Alle
+  überflüssigen führenden Leerzeichen links von dieser Linie werden automatisch
+  entfernt, während zusätzliche Einrückungen einzelner Zeilen erhalten bleiben.
+  \item Doppelte Anführungszeichen (\lstinline|"|) können innerhalb eines
+  Text-Blocks direkt ohne Maskierung (\lstinline|\"|) verwendet werden -- das
+  ist besonders praktisch für HTML- oder SQL-Code.
+\end{compactitem}
+
+
+\subsection{Formatierte Strings mit Platzhaltern (\texttt{formatted})}
+
+Müssen viele Variablenwerte in einen längeren String (oder einen Text-Block)
+eingebaut werden, wird das Aneinanderhängen mit \lstinline|+| schnell
+unübersichtlich. Stattdessen setzt man \emph{Platzhalter} (Format-Spezifizierer)
+in den String und ersetzt diese mithilfe der Methode
+\lstinline|formatted(...)| durch die gewünschten Werte:
+
+\begin{lstlisting}
+String name = "Ada";
+int alter = 17;
+double schnitt = 1.456;
+
+String ausgabe = "Name: %s, Alter: %d Jahre, Schnitt: %.2f"
+                 .formatted(name, alter, schnitt);
+// Ergebnis: "Name: Ada, Alter: 17 Jahre, Schnitt: 1.46"
+\end{lstlisting}
+
+\medskip
+\bgroup
+\def\arraystretch{1.2}
+\begin{tabularx}{\textwidth}{|p{42mm}|X|}
+\hline
+\textbf{Platzhalter} & \textbf{Datentyp und Formatierung} \\ \hline
+\texttt{\%s} & Zeichenketten (\myClass{String}) sowie beliebige Objekte (über \lstinline|toString()|) \\ \hline
+\texttt{\%d} & Ganzzahlen (\lstinline|byte|, \lstinline|short|, \lstinline|int|, \lstinline|long|) \\ \hline
+\texttt{\%f} & Fließkommazahlen (\lstinline|float|, \lstinline|double|), z.\,B.\ \texttt{\%.2f} für genau 2 Nachkommastellen (rundet kaufmännisch) \\ \hline
+\texttt{\%c} & Einzelne Zeichen (\lstinline|char|) \\ \hline
+\texttt{\%b} & Wahrheitswerte (\lstinline|boolean| $\rightarrow$ \lstinline|true| oder \lstinline|false|) \\ \hline
+\texttt{\%n} & Plattformunabhängiger Zeilenumbruch \\ \hline
+\texttt{\%\%} & Ein echtes Prozentzeichen (\texttt{\%}) \\ \hline
+\end{tabularx}
+\egroup
+
+\newpage
 
 \subsection{Methoden der Klasse \myClass{String} (Auswahl)}
 
@@ -99,6 +169,10 @@ vor \texttt{endIndex} (oder bis zum Ende)
 \texttt{boolean contains(String str)} & 
 \texttt{true}, falls \texttt{str} im gegebenen String-Objekt enthalten ist;
 sonst \texttt{false}
+\\ \hline
+\texttt{String formatted(Object... args)} & 
+ersetzt Platzhalter (\texttt{\%s}, \texttt{\%d}, \texttt{\%.2f}, \ldots)
+durch die angegebenen Argumente
 \\ \hline
 \end{tabularx}
 \egroup

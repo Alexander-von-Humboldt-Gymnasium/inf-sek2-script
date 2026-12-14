@@ -145,12 +145,13 @@ String text = "Hallo";
 try (Socket socket = new Socket("localhost", 12345)) {
     OutputStreamWriter out = new OutputStreamWriter(socket.getOutputStream(), "UTF-8");
     out.write(text);
-    out.write(System.lineSeparator());         æ// Zeilenumbruch senden
+    out.write("\n");         æ// Zeilenumbruch senden (plattformunabhängig)
     æout.flush();
 } catch (Exception e) {
     System.out.println("Fehler: " + e.getMessage());
 }
 \end{lstlisting}
+
 
 \subsection{Verbindung beenden}
 
@@ -366,6 +367,7 @@ Datei \myFile{ClientThread.java}
 import java.net.*;
 import java.io.*;
 
+// Thread für eine Client-Verbindung
 public class ClientThread extends Thread {
     private Socket socket;
     private InputStreamReader in;
@@ -398,15 +400,21 @@ public class ClientThread extends Thread {
             æ}
             æ// Die Verbindung (InputStream des Servers bzw. OutputStream des
             // Clients) wurde vom Client getrennt --> in.read() == -1.
-            // Jetzt muss nur noch aufgeräumt werden (der Socket - und indirekt
+        æ} catch (Exception e) {
+            System.out.println("Client-Verbindung getrennt: " + e.getMessage());
+        } finally {
+            æ// Jetzt muss nur noch aufgeräumt werden (der Socket - und indirekt
             // damit auch die Streams - werden geschlossen).
-            æsocket.close();
-        } catch (Exception e) {
-            e.printStackTrace();
+            ætry {
+                socket.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 }
 \end{lstlisting}
+
 
 \subsubsection{Anmerkung}
 
@@ -434,7 +442,6 @@ Datei \myFile{Client.java}
 
 \begin{lstlisting}
 import java.awt.*;
-import java.awt.event.*;
 import java.io.*;
 import java.net.Socket;
 import javax.swing.*;
@@ -444,10 +451,11 @@ public class Client extends JFrame {
     // globale Variablen
     private static final int WIDTH = 500;
     private static final int HEIGHT = 400;
-    private JTextField tfServer, tfStatus, tfEingabe;
-    private JButton btnVerbinden, btnTrennen, btnSenden;
+    JTextField tfServer, tfStatus;
+    private JTextField tfEingabe;
+    JButton btnVerbinden, btnTrennen, btnSenden;
     JTextArea textAreaAusgabe;
-    private boolean verbunden = false;
+    boolean verbunden = false;
     Socket socket;
     InputStreamReader in;
     private OutputStreamWriter out;
@@ -464,7 +472,7 @@ public class Client extends JFrame {
         gbl_contentPane.columnWidths = new int[] { 26, 322, 0, 0 };
         gbl_contentPane.rowHeights = new int[] { 0, 0, 0, 0, 0, 0 };
         gbl_contentPane.columnWeights = new double[] { 1.0, 1.0, 0.0, 
-        											Double.MIN_VALUE };
+                                                    Double.MIN_VALUE };
         gbl_contentPane.rowWeights = new double[] { 0.0, 0.0, 0.0, 0.0, 1.0,  
                                                     Double.MIN_VALUE };
         contentPane.setLayout(gbl_contentPane);
@@ -531,6 +539,7 @@ public class Client extends JFrame {
         contentPane.add(lblEingabe, gbc_lblEingabe);
 
         tfEingabe = new JTextField();
+        tfEingabe.addActionListener(e -> senden());
         GridBagConstraints gbc_tfEingabe = new GridBagConstraints();
         gbc_tfEingabe.insets = new Insets(0, 0, 5, 5);
         gbc_tfEingabe.fill = GridBagConstraints.HORIZONTAL;
@@ -567,6 +576,7 @@ public class Client extends JFrame {
         contentPane.add(scrollPane, gbc_scrollPane);
 
         textAreaAusgabe = new JTextArea();
+        textAreaAusgabe.setEditable(false);
         scrollPane.setViewportView(textAreaAusgabe);
 
         pack();
@@ -575,41 +585,40 @@ public class Client extends JFrame {
         setVisible(true);
     æ}
 
-	public void verbinden() {
-	    æ// Die Verbindung zum Server wird aufgebaut.
-	    // InputStreamReader und OutputStreamWriter des Sockets werden
-	    // geholt.
-	    // Anschließend wird der InputStreamReader an den Lesethread
-	    // übergeben und dieser gestartet.
+    public void verbinden() {
+        æ// Die Verbindung zum Server wird aufgebaut.
+        // InputStreamReader und OutputStreamWriter des Sockets werden
+        // geholt.
+        // Anschließend wird der InputStreamReader an den Lesethread
+        // übergeben und dieser gestartet.
 
-	    ætry {
-	        if (!verbunden) {
-	            verbunden = true;
-	            String serverName = tfServer.getText();
-	            socket = new Socket(serverName, 22222);
-	            System.out.println("Verbindung hergestellt!");
-	            in = new InputStreamReader(socket.getInputStream(), "UTF-8");
-	            out = new OutputStreamWriter(socket.getOutputStream(), "UTF-8");
-	            thread = new LeseThread(this, in);
-	            thread.start();
-	            tfServer.setEnabled(false);
+        ætry {
+            if (!verbunden) {
+                verbunden = true;
+                String serverName = tfServer.getText();
+                socket = new Socket(serverName, 22222);
+                System.out.println("Verbindung hergestellt!");
+                in = new InputStreamReader(socket.getInputStream(), "UTF-8");
+                out = new OutputStreamWriter(socket.getOutputStream(), "UTF-8");
+                thread = new LeseThread(this, in);
+                thread.start();
+                tfServer.setEnabled(false);
                 btnVerbinden.setEnabled(false);
                 btnTrennen.setEnabled(true);
                 btnSenden.setEnabled(true);
                 tfStatus.setText("verbunden");
             }
         } catch (Exception exc) {
-            exc.printStackTrace();
+            tfStatus.setText("Fehler: " + exc.getMessage());
             tfServer.setEnabled(true);
             btnVerbinden.setEnabled(true);
             btnTrennen.setEnabled(false);
             btnSenden.setEnabled(false);
-            tfStatus.setText("getrennt -- Fehler: " + exc.getMessage());
             verbunden = false;
         }
     }
 
-	public void senden() {
+    public void senden() {
         if (verbunden) {
             try {
                 æ// Was hier gesendet wird (und auch wodurch das Senden
@@ -643,7 +652,7 @@ public class Client extends JFrame {
         }
     }
 
-	public static void main(final String[] args) {
+    public static void main(final String[] args) {
         EventQueue.invokeLater(() -> {
             try {
                 new Client("Client");
@@ -667,6 +676,7 @@ Lese-Thread. Dort wird ein Großteil des Protokolls implementiert!
 Datei \myFile{LeseThread.java}
 
 \begin{lstlisting}
+import java.awt.EventQueue;
 import java.io.InputStreamReader;
 
 public class LeseThread extends Thread {
@@ -693,13 +703,22 @@ public class LeseThread extends Thread {
 
             æ}
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Client LeseThread: Verbindung getrennt ("
+                    + e.getMessage() + ")");
         }
         try {
             main.socket.close();
         } catch (Exception e) {
-            e.printStackTrace();
-        }
+            æ// ignorieren
+        æ}
+        EventQueue.invokeLater(() -> {
+            main.tfStatus.setText("getrennt");
+            main.tfServer.setEnabled(true);
+            main.btnVerbinden.setEnabled(true);
+            main.btnTrennen.setEnabled(false);
+            main.btnSenden.setEnabled(false);
+            main.verbunden = false;
+        });
     }
 }
 \end{lstlisting}

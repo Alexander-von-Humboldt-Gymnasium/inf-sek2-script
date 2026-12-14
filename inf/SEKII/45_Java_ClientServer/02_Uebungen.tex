@@ -10,7 +10,7 @@
 \section{Übungsaufgaben: Client/Server}
 
 \subsection{Aufgabe 1: Echo-Client \tagLK}
-\noindent \emph{Neue Sprachmittel: Netzwerkverbindung mit \texttt{Socket(host, port)} aufbauen, Datenstrom mit \texttt{InputStreamReader} (\texttt{"UTF-8"}) zeichenweise bis \texttt{-1} einlesen. (Eignet sich bereits als direkter Vorgriff nach Kapitel~\ref{chap:dateizugriffe}.) Bidirektionale Kommunikation (\texttt{OutputStreamWriter}, \texttt{write()}, \texttt{flush()}, \texttt{System.lineSeparator()}), eigener Lese-Thread (\texttt{extends Thread}) und sauberes Trennen der Verbindung. (Eignet sich bereits als direkter Vorgriff nach Kapitel~\ref{chap:dateizugriffe}.)}
+\noindent \emph{Neue Sprachmittel: Netzwerkverbindung mit \texttt{Socket(host, port)} aufbauen, Datenstrom mit \texttt{InputStreamReader} (\texttt{"UTF-8"}) zeichenweise bis \texttt{-1} einlesen, bidirektionale Kommunikation (\texttt{OutputStreamWriter}, \texttt{write()}, \texttt{flush()}, Zeilenumbruch \texttt{"\textbackslash n"}), eigener Lese-Thread (\texttt{extends Thread}) und sauberes Trennen der Verbindung. (Eignet sich bereits als direkter Vorgriff nach Kapitel~\ref{chap:dateizugriffe}.)}
 
 Im Kurs-Repository findest du die ausführbare JAR-Datei
 \myFile{EchoServer.jar}. Wenn du diese startest, läuft der Server auf Port
@@ -37,14 +37,14 @@ Dies überprüft man am besten durch eine Ausgabe auf der Konsole.
 \subsubsection{Tipp: Zeilenumbrüche}
 
 Wenn man in der \myClass{JTextArea} eine neue Zeile anfangen möchte, kann man
-dies kodieren, indem man nacheinander die Zeichen \emph{Carriage Return}
-(Wagenrücklauf, ASCII-Zeichen Nr.\ $13$) und \emph{Line Feed} (Zeilenvorschub,
-ASCII-Zeichen Nr.\ $10$) sendet. Man kann entweder die ASCII-Zeichen als
-Integer-Werte senden oder sie mithilfe einer Escape-Sequenz in einem String
-kodieren. Beispiel für die Kodierung eines Zeilenumbruchs in einem String:
+dies durch das Steuerzeichen \emph{Line Feed} (Zeilenvorschub, ASCII-Zeichen
+Nr.\ $10$, Escape-Sequenz \lstinline|\n|) -- oder unter Windows traditionell
+in Kombination mit \emph{Carriage Return} (Wagenrücklauf, ASCII-Zeichen
+Nr.\ $13$, Escape-Sequenz \lstinline|\r\n|) -- kodieren. Beispiel für die
+Kodierung eines Zeilenumbruchs in einem String:
 
 \begin{lstlisting}
-String text = "Erste Zeile\r\nZweite Zeile.";
+String text = "Erste Zeile\nZweite Zeile.";
 \end{lstlisting}
 
 \lstinline|\r| steht für Carriage Return
@@ -54,15 +54,15 @@ String text = "Erste Zeile\r\nZweite Zeile.";
 Sinnvoll ist, dass der EchoClient beim Senden eines Strings an den Server
 automatisch einen Zeilenumbruch an den Text des Benutzers anfügt.
 
-\textbf{Allerdings werden Zeilenumbrüche je nach verwendetem Betriebssystem
-unterschiedlich kodiert (\lstinline|\r\n| ist richtig für Windows).
-Sinnvoller ist es deshalb, die statische Methode
-\lstinline|System.lineSeparator()| zu benutzen. Sie erzeugt je nach verwendetem
-Betriebssystem die richtige Zeichenfolge}:
-
-\begin{lstlisting}
-String text = "Erste Zeile" + System.lineSeparator() + "Zweite Zeile.";
-\end{lstlisting}
+\textbf{Hinweis zu Plattformunabhängigkeit:} Während man für lokale Textdateien
+meist \lstinline|System.lineSeparator()| verwendet (damit unter Windows
+\lstinline|\r\n| und unter Linux/macOS \lstinline|\n| geschrieben wird), legt
+man in \emph{Netzwerkprotokollen} ein festes, einheitliches Trennzeichen fest --
+in unseren Aufgaben immer \lstinline|"\n"|. Würde ein Windows-Client
+\lstinline|System.lineSeparator()| (\lstinline|\r\n|) an einen Linux-Server
+senden, der nur bis \lstinline|\n| liest, bliebe das \lstinline|\r| als
+störendes Sonderzeichen im Text hängen. Eine \myClass{JTextArea} stellt
+\lstinline|"\n"| unter allen Betriebssystemen sauber als Zeilenumbruch dar.
 
 
 \subsection{Aufgabe 2: Echo-Server \tagLK}
@@ -94,16 +94,15 @@ Server gesendet wird und vom Server an alle anderen angemeldeten Clients
 weitergeleitet wird. Der Client sendet zuerst den selbstgewählten Namen des Benutzers
 (damit die anderen Benutzer wissen, wer den Text gesendet hat), dann folgen ein
 oder mehrere Trennungszeichen und dahinter der vom Benutzer geschriebene Text,
-der mit einem Zeilenumbruch (\lstinline|System.lineSeparator()|) endet:
+der mit einem Zeilenumbruch (\lstinline|"\n"|) endet:
 
 \lstinline|Name: Text|
 
 Im Frame gibt es neben dem Eingabefeld eine \myClass{JTextArea}, in der alle
 gesendeten Texte angezeigt werden. Das Empfangen der Texte vom Server geschieht
 in einem Hintergrund-Thread. Die Texte können unverändert in die
-\myClass{JTextArea} eingetragen werden. Die durch den Aufruf von
-\lstinline|System.lineSeparator()| erzeugten Steuerzeichen sorgen dafür, dass
-nach jedem Text ein Zeilenumbruch erfolgt.
+\myClass{JTextArea} eingetragen werden. Das angehängte Steuerzeichen
+\lstinline|"\n"| sorgt dafür, dass nach jedem Text ein Zeilenumbruch erfolgt.
 
 \subsubsection{Server}
 
